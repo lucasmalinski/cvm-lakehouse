@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+.ipynb_checkpoints/
+minio/minio-data/
+minio/minio-backup/
+spark/config/
+spark/mc-config/
+spark/mc
+spark/data/raw/
+airflow/logs/
