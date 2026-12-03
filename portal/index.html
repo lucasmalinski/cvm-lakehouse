@@ -17,6 +17,7 @@
       --line: rgba(0, 0, 0, 0.12);
       --cred: #DC2626;
       --ok: #16A34A;
+      --idle: #F59E0B;
       --down: #DC2626;
       --pending: #D4D4D4;
     }
@@ -130,6 +131,7 @@
       flex-shrink: 0;
     }
     .dot.ok { background: var(--ok); }
+    .dot.idle { background: var(--idle); }
     .dot.down { background: var(--down); }
     .dot.none { background: transparent; }
   </style>
@@ -190,16 +192,22 @@
   </main>
 
   <script>
+    const TITLES = {
+      ok: "Online",
+      idle: "Em espera (scale-to-zero) — inicia ao acessar",
+      down: "Offline",
+    };
     async function checkHealth() {
       try {
         const res = await fetch("/api/status", { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         document.querySelectorAll(".dot[data-svc]").forEach((el) => {
-          const ok = Boolean(data[el.dataset.svc]);
-          el.classList.remove("ok", "down");
-          el.classList.add(ok ? "ok" : "down");
-          el.title = ok ? "Online" : "Offline / iniciando";
+          const raw = data[el.dataset.svc];
+          const state = typeof raw === "string" ? raw : (raw ? "ok" : "down");
+          el.classList.remove("ok", "idle", "down");
+          el.classList.add(state);
+          el.title = TITLES[state] || "Desconhecido";
         });
       } catch (_) {}
     }
